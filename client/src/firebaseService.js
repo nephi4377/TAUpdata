@@ -1,5 +1,6 @@
 const { initializeApp } = require('firebase/app');
 const { getDatabase, ref, onChildAdded, off, set, remove } = require('firebase/database');
+const { ensureAnonymousAuth } = require('./firebaseAnonAuth');
 const os = require('os');
 
 /**
@@ -15,6 +16,8 @@ class FirebaseService {
         this.reminderService = reminderService;
         this.monitorService = monitorService;
         this.db = null;
+        this.app = null;
+        this.authUser = null;
         this.activeUserId = null;
         this.activeRef = null;
         this.messageBuffer = new Map(); // [v2.2.8.6] 訊息整合緩衝 (Anti-Spam)
@@ -52,6 +55,9 @@ class FirebaseService {
             console.log(`[Firebase] 正在連接至即時通知中心 (${this.firebaseConfig.projectId})...`);
             if (!this.db) {
                 const app = initializeApp(this.firebaseConfig);
+                this.app = app;
+                // RTDB P0 收緊前必備：存取前先匿名登入；失敗不擋啟動
+                this.authUser = await ensureAnonymousAuth(app);
                 this.db = getDatabase(app);
             }
 

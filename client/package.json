@@ -83,7 +83,8 @@
         "build:win": "electron-builder --win --x64",
         "prepare": "husky install",
         "lint": "eslint \"**/*.js\" --fix",
-        "format": "prettier --write \"**/*.{js,json,md}\""
+        "format": "prettier --write \"**/*.{js,json,md}\"",
+        "test:firebase-auth": "node --test src/firebaseService.auth.test.js"
     },
     "lint-staged": {
         "**/*.js": [
